@@ -1,0 +1,5 @@
+group,label,start_utc,end_utc,kind,entity
+E1,Earlier process context,18:21:13,18:32:21,interval,
+E2,Scored process,18:35:31.776,18:35:31.806,interval,P1
+E3,Child and pipe activity,18:35:31,18:38:17,interval,P2
+E4,Later network write,18:38:31.376,18:38:31.376,point,N2
