@@ -41,15 +41,11 @@ Across five public provenance benchmarks (**DARPA E3-CADETS**, **E3-THEIA**, **E
 │   ├── full_index_control.py                # TRACE capped vs. full index & normalization crossed controls
 │   ├── oas_geometry.py / normal_geometry_oas.py  # OAS covariance whitening readout
 │   ├── research_r33.py / research_r34.py    # Teacher-student development configurations
-│   ├── spread_ratio_r33.py / r34.py         # Duplicate-weighted local-ratio scoring (CADETS)
+│   ├── spread_ratio_r33.py / spread_ratio_r34.py         # Duplicate-weighted local-ratio scoring (CADETS)
 │   ├── supplied_magic_encoder.py            # Pretrained MAGIC cross-representation evaluation
 │   └── legacy_core/src/                     # E-GAT backbone, relation-aware masking, decoders, metrics
-├── diagnostics/                             # Standalone diagnostic & replay scripts
-│   ├── run_cadets_ap_attribution.py         # Tied-block grouped-AP decomposition (Eq. 2)
-│   ├── run_cadets_threshold_decomposition.py# Sequential threshold-rule controls (Section 5.4)
-│   ├── cadets_tie_diagnostics.py            # Input-equivalence and prototype-multiplicity checks
-│   ├── wget_reference_bootstrap.py          # Leave-one-out & 1,000-bootstrap sensitivity (Wget)
-│   └── score_threshold_distribution_audit.py# Target-negative tail vs. reference threshold audit
+├── diagnostics/                             # Additional analysis tools with script-specific inputs
+│   └── wget_reference_bootstrap.py          # Reference-pool bootstrap for Wget
 ├── analysis/                                # Table 4 & Table 5 reproduction scripts
 │   ├── paired_and_magic.py                  # Paired THEIA readouts (Table 4) & pretrained MAGIC checks
 │   └── alert_transitions.py                 # Class-specific alert entrants & exits (Table 5)
@@ -71,7 +67,7 @@ Across five public provenance benchmarks (**DARPA E3-CADETS**, **E3-THEIA**, **E
 
 ## Complete Data & Checkpoints Archive
 
-Because the complete experimental archive (processed graphs, labels, trained checkpoints, frozen vectors, and saved scores for all five benchmarks) decompresses to ~7 GB and contains 40 `.npy` vector arrays larger than GitHub's 100 MB per-file limit, the full archive (`EDAPT_Code_and_Data.zip`, ~462 MB, 1,386 SHA-256 verified files) is distributed via **GitHub Releases** (see the **Releases** sidebar on this repository).
+Download the [experimental code and data archive for v1.0.0](https://github.com/wjm91447-cpu/EDAPT/releases/download/v1.0.0/EDAPT_Code_and_Data.zip). It includes processed graphs, labels, checkpoints, frozen vectors, scores, figure inputs, and an English README. Extract the ZIP, then run `python verify_integrity.py` from its `EDAPT/` directory to verify all 1,386 payload files.
 
 Original upstream benchmarks are publicly available from their respective providers:
 - **DARPA Engagement 3 (CADETS, THEIA, TRACE)**: [darpa-i2o/Transparent-Computing](https://github.com/darpa-i2o/Transparent-Computing/blob/master/README-E3.md)
@@ -90,7 +86,7 @@ pip install -r requirements.txt
 
 - **Training**: tested with Python 3.10, PyTorch 2.3.0+cu121, PyTorch Geometric 2.8.0 (NVIDIA RTX 4060 Ti, 16 GB VRAM).
 - **Numerical verification**: tested with `numpy==1.26.4` and `scikit-learn==1.7.2` (use NumPy 1.26.4 for bit-exact `float32` linear quantile replay).
-- **Figure plotting**: Matplotlib + NumPy + Times New Roman.
+- **Figure plotting**: Matplotlib 3.8.4, NumPy 1.26.4, and Times New Roman for Figures 4–8.
 
 ---
 
@@ -117,13 +113,15 @@ python verify_integrity.py            # Verify all 1,386 SHA-256 digests
 python paper_checks.py                # Verify Table 3, Table 9 (Precision@K), and Figure 8 ranks
 python analysis/paired_and_magic.py   # Verify Table 4 (THEIA Std. vs. OAS) & pretrained MAGIC results
 python analysis/alert_transitions.py  # Verify Table 5 (THEIA & TRACE class-specific entrants/exits)
-python controls/task1_decoupled_2x2.py# Verify Table 6 (TRACE 2x2 index/normalization crossed control)
-python controls/task2_clean_windows.py# Verify Table 7 (TRACE raw-file-disjoint) & Table 8 (window transfer)
+python controls/task1_decoupled_2x2.py # Verify Table 6 (TRACE 2x2 index/normalization crossed control)
+python controls/task2_clean_windows.py # Verify Table 7 (TRACE raw-file-disjoint) & Table 8 (window transfer)
 python training/diagnostics/wget_reference_bootstrap.py \
   --reference analysis/wget_primary_reference.csv \
   --target analysis/wget_primary_target.csv \
   --out output/wget_primary.json      # Verify Wget 1,000-bootstrap reference sensitivity (Section 5.4)
 ```
+
+The commands above are the entry points for the current manuscript tables. Additional utilities under `diagnostics/` accept the inputs documented in their individual scripts.
 
 ### 3. Run Unit Tests
 
