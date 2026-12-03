@@ -131,19 +131,7 @@ python -m unittest discover -s code -p "test_*.py"
 
 ---
 
-## Citation
 
-If you use EDAPT in your research, please cite:
-
-```bibtex
-@article{wang2026edapt,
-  title   = {EDAPT: A Diagnostic Framework for Discrepancies Between Ranking and Alerting Performance in Provenance-Based Anomaly Detection},
-  author  = {Wang, Jiaming and Sun, Qindong and Teng, Wei and Geng, Rong},
-  journal = {Computer Networks},
-  year    = {2026},
-  note    = {Submitted manuscript}
-}
-```
 
 ## License
 
