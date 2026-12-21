@@ -1,0 +1,91 @@
+{
+  "cadets_EDAPT-distance_mean_val_loss": {
+    "ap": 27.89438806716642,
+    "f1": 10.245899421061782,
+    "fp": 224811.8,
+    "tp": 12831.8
+  },
+  "cadets_EDAPT-distance_max_val_loss": {
+    "ap": 27.89438806716642,
+    "f1": 0.0,
+    "fp": 0.6,
+    "tp": 0.0,
+    "remove_max": 0.8
+  },
+  "cadets_EDAPT-distance_rule_transition": {
+    "neg_in": 0.0,
+    "neg_out": 224811.2,
+    "pos_in": 0.0,
+    "pos_out": 12831.8,
+    "net": 224811.2,
+    "matched": 224811.2,
+    "hidden": 0.0,
+    "hidden_positive": 0.0
+  },
+  "theia_EDAPT-U-r34_mean_val_loss": {
+    "ap": 89.52895628299258,
+    "f1": 19.648982174455604,
+    "fp": 207460.8,
+    "tp": 25319.0
+  },
+  "theia_EDAPT-U-r34_max_val_loss": {
+    "ap": 89.52895628299258,
+    "f1": 0.004738962182067404,
+    "fp": 1.6,
+    "tp": 0.6,
+    "remove_max": 0.0
+  },
+  "theia_EDAPT-U-r34_rule_transition": {
+    "neg_in": 0.0,
+    "neg_out": 207459.2,
+    "pos_in": 0.0,
+    "pos_out": 25318.4,
+    "net": 207459.2,
+    "matched": 207459.2,
+    "hidden": 0.0,
+    "hidden_positive": 0.0
+  },
+  "theia_EDAPT-U-r34-oas_mean_val_loss": {
+    "ap": 98.5682179197842,
+    "f1": 18.046471063719572,
+    "fp": 231598.0,
+    "tp": 25319.0
+  },
+  "theia_EDAPT-U-r34-oas_max_val_loss": {
+    "ap": 98.5682179197842,
+    "f1": 5.248372740983313,
+    "fp": 14.2,
+    "tp": 764.4,
+    "remove_max": 3594.2
+  },
+  "theia_EDAPT-U-r34-oas_rule_transition": {
+    "neg_in": 0.0,
+    "neg_out": 231583.8,
+    "pos_in": 0.0,
+    "pos_out": 24554.6,
+    "net": 231583.8,
+    "matched": 231583.8,
+    "hidden": 0.0,
+    "hidden_positive": 0.0
+  },
+  "theia_mean_val_loss_scorer_transition": {
+    "neg_in": 26921.6,
+    "neg_out": 2784.4,
+    "pos_in": 0.0,
+    "pos_out": 0.0,
+    "net": 24137.2,
+    "matched": 29706.0,
+    "hidden": 5568.8,
+    "hidden_positive": 0.0
+  },
+  "theia_max_val_loss_scorer_transition": {
+    "neg_in": 13.2,
+    "neg_out": 0.6,
+    "pos_in": 764.0,
+    "pos_out": 0.2,
+    "net": 13.4,
+    "matched": 13.8,
+    "hidden": 0.4,
+    "hidden_positive": 0.4
+  }
+}

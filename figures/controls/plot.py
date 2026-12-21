@@ -1,4 +1,4 @@
-"""Draw EDAPT empirical comparisons: Figure 6 (trace_percentile) and Figure 7 (wget_deletion).
+"""Draw EDAPT empirical comparisons: Figure 7 (trace_percentile) and Figure 8 (wget_deletion).
 All plotted values come from the adjacent data folder.
 """
 from pathlib import Path

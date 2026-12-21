@@ -1,4 +1,4 @@
-"""Plot Figure 8 (cadets_investigation_path) from the frozen CADETS event selection and seed-0 scores.
+"""Plot Figure 9 (cadets_investigation_path) from the frozen CADETS event selection and seed-0 scores.
 Run this script from the project root. Pass --visio for editable Windows Visio output.
 """
 import json
@@ -100,4 +100,3 @@ out=out/'art';out.mkdir(exist_ok=True)
 for ext in ("pdf","svg","png"):
     fig.savefig(out/f"cadets_investigation_path.{ext}",dpi=400,metadata={"Creator":"EDAPT"} if ext=="pdf" else None)
 plt.close(fig)
-

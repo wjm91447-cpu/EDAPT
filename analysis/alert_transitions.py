@@ -1,4 +1,4 @@
-"""Compute class-specific alert entrants, exits, and net changes (Table 5)."""
+"""Compute class-specific alert entrants, exits, and net changes (Table 6)."""
 from pathlib import Path
 import numpy as np
 
