@@ -6,37 +6,16 @@ import sys
 import zipfile
 import numpy as np
 from sklearn.metrics import f1_score, average_precision_score
+from quantile_deletion import deletion_sensitivity_exact
 from diagnostic_ablation import load_array
 from ablation_checks import envelope
 
 root = Path(__file__).resolve().parent
 
+
 def deletion_counts(reference, scores, q):
-    """Count the reference deletions that flip each decision via O(1) order-statistic reads."""
-    r = np.sort(np.asarray(reference,dtype=np.float64))
-    m = len(r)
-    if m < 2 or not 0 <= q <= 1 or not np.isfinite(r).all() or not np.isfinite(scores).all():
-        raise ValueError('Finite scores, m >= 2 and a quantile in [0,1] required')
-    h_full = (m-1)*q
-    j_full = int(np.floor(h_full))
-    tau = float(r[-1]) if j_full >= m-1 else float((1-(h_full-j_full))*r[j_full]+(h_full-j_full)*r[j_full+1])
-    h = (m-2)*q
-    k = int(np.floor(h))
-    alpha = h - k
-    # Deletions in the same rank interval yield the same interpolated cutoff.
-    groups = [(0,k+1),(k+1,1),(m-1,m-k-2)]
-    base = scores >= tau
-    changes = np.zeros(len(scores),dtype=int)
-    for index, weight in groups:
-        if weight:
-            e0 = r[k + (1 if index <= k else 0)]
-            if k < m - 2:
-                e1 = r[k + 1 + (1 if index <= k + 1 else 0)]
-                limit = (1.0 - alpha) * e0 + alpha * e1
-            else:
-                limit = e0
-            changes += weight*((scores>=limit)!=base)
-    return changes
+    return deletion_sensitivity_exact(reference, scores, q)[1]
+
 
 def verify(r,s,q):
     counts = deletion_counts(r,s,q)

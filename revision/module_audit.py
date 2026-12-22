@@ -31,6 +31,15 @@ def cadets(z):
     np.testing.assert_array_equal(features & structure, group)
     emb = load_array(z, "runs/Spread-r34/cadets/seed0/frozen_vectors/test0.npy")
     np.testing.assert_array_equal((emb == emb[anchor]).all(axis=1), group)
+    # The archived MAGIC vector follows the same row order as the labels.
+    magic_scores = load_array(z, "analysis/magic/anchor_cadets-k10.npz")["scores"].ravel()
+    np.testing.assert_array_equal(magic_scores == magic_scores[anchor], group)
+    order = np.argsort(-magic_scores, kind="stable")
+    precision = np.cumsum(y[order]) / np.arange(1, len(y) + 1)
+    magic_ap = dict(grouped_pct=100 * average_precision_score(y, magic_scores),
+                    grouped_group_pp=100 * grouped_contributions(magic_scores, y, group)[0],
+                    rank_pct=100 * precision[y[order]].mean(),
+                    rank_group_pp=100 * precision[group[order]].sum() / y.sum())
     rows = []
     for model in ("EDAPT-distance", "Spread-r34-ratio"):
         for seed in range(5):
@@ -56,7 +65,7 @@ def cadets(z):
                            largest_fraction=float(sizes.max()/len(y)))
             rows.append(row)
     return dict(features=int(features.sum()), structure=int(structure.sum()),
-                both=int(group.sum()), runs=rows)
+                both=int(group.sum()), magic_k10=magic_ap, runs=rows)
 
 
 def magic(z, task):
@@ -76,7 +85,8 @@ def sensitivity(r, s, ids):
     np.testing.assert_array_equal(actual, deletion_counts(r, s, .99))
     sensitive = actual > 0
     nearest = np.lexsort((ids, np.abs(s-cut)))[:sensitive.sum()]
-    return dict(affected=int(sensitive.sum()), nearest_hits=int(sensitive[nearest].sum()),
+    missed = sensitive & ~flips[np.argmax(r)]
+    return dict(missed_flip_counts=actual[missed].tolist(), affected=int(sensitive.sum()), nearest_hits=int(sensitive[nearest].sum()),
                 max_hits=int(flips[np.argmax(r)].sum()), flips=int(actual.sum()),
                 active=int(flips.any(axis=1).sum()), deletions=len(r))
 
@@ -106,11 +116,14 @@ def main(path):
                 target = np.setdiff1d(np.arange(len(y)), ref)
                 rows.append(sensitivity(s[ref].astype(float), s[target], ids[target]))
         result["MAGIC_"+task] = rows
+    assert not any(row["missed_flip_counts"] for row in result["MAGIC_streamspot"])
+    assert [row["missed_flip_counts"] for row in result["ED_Wget"]] == [[], [18], [], [], []]
+    assert sum(len(row["missed_flip_counts"]) for row in result["MAGIC_wget"]) == 3
     # The nearest-score comparator has an oracle budget equal to the true set size.
     for name, expected in zip(("ED_Wget", "MAGIC_wget", "MAGIC_streamspot"),
                               [(13,10.8,12.8), (4.87,2.78,4.84), (2.16,1.71,2.16)]):
         rows = result[name]
-        avg = {k:float(np.mean([a[k] for a in rows])) for k in rows[0]}
+        avg = {k:float(np.mean([a[k] for a in rows])) for k in rows[0] if k != "missed_flip_counts"}
         np.testing.assert_allclose([avg[k] for k in ("affected","nearest_hits","max_hits")], expected)
         print(name, avg)
     print("Fixed partitions:", result["fixed_magic"])

@@ -2,6 +2,7 @@
 from pathlib import Path
 import json, zipfile, sys
 import numpy as np
+from quantile_deletion import deletion_sensitivity_exact
 from protocol import evaluate, paired, transfer, calibrated
 from diagnostic_ablation import load_array, read_csv
 
@@ -86,3 +87,21 @@ d=paired(evaluate([1,2,3],[0,0,1],[.3,.6,.9],.5),
          evaluate([1,2,3],[0,0,1],[.6,.3,.9],.5),'scoring')
 assert d[0]['turnover_bounds']==(0,2) and d[0]['hidden']==2
 print(modes)
+
+# Regression: a weighted sum previously put the inclusive cutoff one ULP too high.
+for ref in ([0., 2.1, 2.2], [0., 4.1, 4.2], [1., 2.], [2., 2., 2.],
+            [-2.1, -1.6, 0., 0., .25, .25, .3, .9], [0.1, 0.4, 1.8, 1.9]):
+    for q in (0., .1, .25, .5, .77, .99, .999, 1.):
+        full = np.quantile(ref, q)
+        cuts = np.array([np.quantile(np.delete(ref, i), q) for i in range(len(ref))])
+        edge = np.r_[full, cuts]
+        s = np.r_[np.nextafter(edge, -np.inf), edge, np.nextafter(edge, np.inf)]
+        actual = calibrated(np.arange(len(s)), None, s, ref, q)
+        expected = ((s[:, None] >= cuts) != (s[:, None] >= full)).sum(axis=1)
+        assert actual['cutoff'] == full
+        np.testing.assert_array_equal(actual['counts'], expected)
+        np.testing.assert_array_equal(actual['sensitive'], np.flatnonzero(expected))
+        mask, _, _, low, high = deletion_sensitivity_exact(ref, s, q)
+        assert low == cuts.min() and high == cuts.max()
+        np.testing.assert_array_equal(mask, expected > 0)
+assert calibrated([1], None, [2.198], [0., 2.1, 2.2], .99)['counts'][0] == 1

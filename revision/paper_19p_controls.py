@@ -18,6 +18,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+from quantile_deletion import deletion_sensitivity_exact
 from sklearn.metrics import average_precision_score, f1_score
 
 
@@ -49,49 +50,6 @@ def grouped_ap_partition(scores: np.ndarray, y: np.ndarray, subset: np.ndarray):
     c_sub = float((sub_steps @ prec) / total_pos)
     c_rem = float(((steps - sub_steps) @ prec) / total_pos)
     return 100.0 * c_sub, 100.0 * c_rem, 100.0 * (c_sub + c_rem)
-
-
-def linear_quantile_sorted(r_sorted: np.ndarray, q: float) -> float:
-    m = len(r_sorted)
-    h = (m - 1) * q
-    j = int(np.floor(h))
-    if j >= m - 1:
-        return float(r_sorted[-1])
-    alpha = h - j
-    return float((1.0 - alpha) * r_sorted[j] + alpha * r_sorted[j + 1])
-
-
-def deletion_sensitivity_exact(ref: np.ndarray, scores: np.ndarray, q: float):
-    """Exact Theorem 1 evaluation via O(1) indexed reads on sorted reference scores + one O(n) scan."""
-    r = np.sort(np.asarray(ref, dtype=np.float64))
-    s = np.asarray(scores, dtype=np.float64)
-    m = len(r)
-    if m < 2:
-        raise ValueError("Require at least two reference scores.")
-    tau = linear_quantile_sorted(r, q)
-    h = (m - 2) * q
-    j = int(np.floor(h))
-    alpha = h - j
-
-    def cutoff_deleting(rank0: int) -> float:
-        def elem(pos: int) -> float:
-            return float(r[pos + (1 if rank0 <= pos else 0)])
-        if j < m - 2:
-            return (1.0 - alpha) * elem(j) + alpha * elem(j + 1)
-        return elem(j)
-
-    tau_minus = cutoff_deleting(m - 1)
-    tau_plus = cutoff_deleting(0)
-    sq = (s >= tau_minus) & (s < tau_plus)
-    base = s >= tau
-    # Three deletion classes in 0-based indices: [0..j], {j+1}, [j+2..m-1]
-    groups = [(0, j + 1), (j + 1, 1), (m - 1, m - j - 2)]
-    d = np.zeros(len(s), dtype=np.int64)
-    for rep_idx, weight in groups:
-        if weight > 0:
-            cut = cutoff_deleting(rep_idx)
-            d += weight * ((s >= cut) != base)
-    return sq, d, tau, tau_minus, tau_plus
 
 
 def compute_mtie(scores: np.ndarray, ref: np.ndarray, q0: float = 0.99, q1: float = 0.999):

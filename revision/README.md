@@ -2,13 +2,17 @@
 
 The `revision/` directory contains the diagnostic protocol, independent detector evaluations, PIDSMaker node comparisons, module-level ablations, equal-size calibration controls, and Algorithm 1 runtime benchmarks for Sections 5.5--5.7 (Tables 9--11). Keep the sibling `analysis/alert_transitions.py` in place, and run commands from the repository root containing `revision/` and `analysis/`.
 
+## Quantile boundaries
+
+The protocol, timing benchmark and sensitivity checks use the same float64 linear interpolation in quantile_deletion.py. The default alert test includes equality. test_protocol.py checks exact equalities, both neighboring floats, duplicate references and endpoint quantiles against exhaustive NumPy replay. For reference scores [0, 2.1, 2.2] and a target score of 2.198 at q99, exactly one of the three deletions changes the decision.
+
 ## Reproduction scope
 
 Run `python check_revision.py EDAPT_Code_and_Data.zip` from the repository root to check the archived outputs without modifying them. The individual commands below regenerate JSON files in place. Timings depend on hardware and are excluded from equality checks.
 
 - Table 9 reports the original detector over 100 splits of a shared published checkpoint. Graph IDs are disjoint after encoding in Panel B. The upstream training loader uses all benign graphs, so these splits do not establish independence from encoder pretraining. The separate fixed-partition checks use 20 Wget and 80 StreamSpot reference graphs.
 - Table 10 uses the native mean and maximum node rules. The extra operating points use the population standard deviation or a linear reference quantile and strict comparisons. The aggregate-metric controls in `diagnostics.json` consist of one constructed 100-observation example and one positive-score exchange per Wget checkpoint. The latter are deliberate permutations, separate from the measured model changes.
-- Table 11 evaluates lost diagnostic information at unchanged detector outputs. In the nearest-score comparison the budget equals the true number of affected targets. Expected flips are counts per deletion. The 11,494 concealed negative changes on pooled TRACE test3 and test4 count decisions, not pairs. TRACE and the CADETS MAGIC replay rely on aligned archive rows.
+- Table 11 evaluates lost diagnostic information at unchanged detector outputs. In the nearest-score comparison the budget equals the true number of affected targets. Expected flips are counts per deletion. In module_audit.json, missed_flip_counts lists how many deletions flipped each target missed by removing only the maximum. Wget seed 1 has one such target with 18 flips. The 11,494 concealed negative changes on pooled TRACE test3 and test4 count decisions, not pairs. TRACE and the CADETS MAGIC replay rely on aligned archive rows.
 - `module_audit.py` checks CADETS inputs and score ties in ten runs, the one full target embedding matrix in the base archive, and the largest exiting group in five primary runs. The original four embedding checks are documented in `analysis/cadets_tie_embeddings.csv` inside the base ZIP. It also checks the fixed-partition MAGIC numbers and compares exhaustive vs. analytic deletion counts and both proxies on Wget and StreamSpot.
 - `intermediate_points.py` reconstructs mean plus two or three standard deviations and q99 on THEIA. The native mean/max records are checked separately.
 

@@ -2,10 +2,10 @@
 import numpy as np
 from sklearn.metrics import average_precision_score
 from diagnostic_ablation import grouped_contributions
-from extended_controls import deletion_counts
+from quantile_deletion import deletion_sensitivity_exact
 
 def evaluate(ids, y, scores, cutoff, *, strict=False, subset_ids=None):
-    ids,s=map(np.asarray,(ids,scores))
+    ids,s=np.asarray(ids),np.asarray(scores, dtype=np.float64)
     if ids.ndim!=1 or not len(ids) or s.shape!=ids.shape or len(np.unique(ids))!=len(ids):
         raise ValueError('Require nonempty aligned scores and unique IDs')
     if not np.isfinite(s).all() or not np.isfinite(cutoff):
@@ -67,9 +67,9 @@ def paired(base,alt,mode):
 
 def calibrated(ids,y,scores,reference,q,subset_ids=None):
     """Inclusive upper-tail linear quantile rule, frozen scorer."""
-    cutoff=np.quantile(np.asarray(reference,dtype=float),q)
+    _, counts, cutoff, _, _ = deletion_sensitivity_exact(reference, scores, q)
     out=evaluate(ids,y,scores,cutoff,subset_ids=subset_ids)
-    out['counts']=deletion_counts(reference,out['scores'],q)
+    out['counts']=counts
     out['sensitive']=out['ids'][out['counts']>0]
     return out
 
