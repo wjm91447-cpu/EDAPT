@@ -145,6 +145,8 @@ python training/diagnostics/wget_reference_bootstrap.py \
   --out output/wget_primary.json      # Verify Wget 1,000-bootstrap reference sensitivity (Section 5.4)
 ```
 
+For the Wget teacher–student run, replace both input filename prefixes `wget_primary_` with `wget_teacher_` and write the results to `output/wget_teacher.json`. See the [comparison notes](revision/README.md#interpreting-the-comparisons) for the bootstrap averaging order, CADETS subsets and the equal-size MAGIC control.
+
 The commands above are the entry points for the current manuscript tables. Additional utilities under `diagnostics/` accept the inputs documented in their individual scripts.
 
 ### 3. Run Unit Tests

@@ -34,7 +34,13 @@ Python 3.10+, NumPy, and scikit-learn are used for these checks. Use the origina
 - THEIA standardized vs. OAS-whitened reference q99 (`5.307` -> `23.952`), negative 95th percentile (`3.577` -> `21.598`), and FPR (`2.46%` -> `4.73%`);
 - TRACE raw-file-disjoint (`test3`, `test4`, `test3-4`) negative turnover (`D=11,494.0`, split `5,032.0` / `6,462.0`) and `test0-3` AP (`82.93%` full / `19.28%` capped);
 - Original MAGIC equal-size fitting subsample controls (`seed=42`, 20 repeats/split; `m=12` on Wget and `m=50` on StreamSpot) and unified per-deletion flip-rate bounds (`[|S_{.99}|/m, |S_{.99}|]` vs. exact `sum(d_i)/m`) for Table 9B and Table 11;
-- Wall-clock timings for the three stored-score operations in Section 5.7 on TRACE (`209.1 ms`), CADETS (`25.2 ms`), and THEIA (`31.7 ms`).
+- Median combined runtime over three trials for the three operations on stored scores (Section 5.7) was 195.5 ms on TRACE, 23.3 ms on CADETS and 29.4 ms on THEIA. The recorded totals are in [paper_19p_controls.json](paper_19p_controls.json) under `alg1_timings`, field `t_total_ms`. The median of the totals can differ from the sum of the component medians. Runtime depends on the hardware.
+
+### Interpreting the comparisons
+
+- **CADETS (Section 5.2).** Mean grouped AP was 27.89% for EDAPT-distance and 94.90% for the warmup-selected teacher–student encoder with local-ratio scoring. After excluding the 12,788 tied positives from both configurations and keeping all negatives, AP for the remaining 58 positives averaged 11.13% and 0.19%, respectively.
+- **Wget (Section 5.4).** Each of 1,000 bootstrap replicates sampled 20 reference graphs with replacement. Within each configuration, all five checkpoints used the same sampled graph IDs. The reported percentiles are computed over the 1,000 replicate means of F1 across checkpoints. See `analysis/wget_bootstrap_cohort_means.csv` in the release archive.
+- **MAGIC (Table 9B).** The equal-size control matches the number of calibration scores. Fitting graphs are scored against the other fitting graphs, whereas held-out graphs are scored against the full fitting index. The comparison therefore includes differences in the eligible neighbors as well as graph membership.
 
 `ablation_checks.py` reads `diagnostics.json` and the two stored MAGIC score matrices, recomputes AP, F1, and omission sets, and writes `checks.json`. Its 696 boundary cases enumerate sorted multisets of length 2 through 7 over `{0, 1, 2}` and six quantiles (`0, .25, .5, .75, .99, 1`).
 
