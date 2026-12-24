@@ -75,3 +75,20 @@ The next two sections require the dependencies of the corresponding pinned upstr
 ## Table 5 and Figure 6
 
 Run `python figures/paired_changes/paired_plots.py EDAPT_Code_and_Data.zip` from the repository root. This produces table5_theia.csv from unrounded THEIA results by seed and replays the 91 TRACE reference percentiles on pooled test3 and test4. Script names containing 19p identify the historical analysis revision.
+
+## TRACE alignment and alert transitions (Tables 6 and 8)
+
+Use the original v1.0.0 ZIP as downloaded. From the repository root run
+
+    python revision/check_trace_masks.py EDAPT_Code_and_Data.zip
+    python revision/verify_trace_embeddings.py EDAPT_Code_and_Data.zip --out embeddings-replay.json
+    python revision/verify_trace_order.py EDAPT_Code_and_Data.zip --out order-replay.json
+    python revision/check_trace_masks.py EDAPT_Code_and_Data.zip --report order-replay.json
+
+The first command checks the published masks against the original scores with NumPy alone and is part of check_revision.py. The two recomputations require PyTorch and the repository's model dependencies, including psutil. They use CUDA when available. CPU replay can be slow. The last command checks the new report. All digests use SHA-256. The published run used a GeForce RTX 4060 Ti and PyTorch 2.10.0+cu130. Device-dependent floating-point reductions can affect the last digits.
+
+1. Graph to matrix. verify_trace_embeddings.py checks the graph and checkpoint digests against their manifests. For each of five checkpoints it runs the encoder on test0 through test4 in graph order. Across 16,443,380 target rows the maximum absolute coordinate error relative to the frozen matrices was below 0.000060 (trace_embeddings.json).
+2. Matrix to decision. verify_trace_order.py starts from the archived matrices, separately from the encoder check. It refits both normalizations, expands fitting-vector multiplicities up to ten copies for a 10-neighbor mean, scores distinct query vectors in byte order and restores each (window, row) via the inverse map. It recomputes the two reference quantiles for each configuration. The maximum absolute target-score difference was below 0.000002. All 65,773,520 decisions agreed across five checkpoints, two indices and two percentiles. Each of the 50 window digests in trace_order.json hashes the packed two-column decision matrix in row-major order (q99, q99.9), with NumPy packbits defaults. The script also verifies the original score hashes in EDAPT/analysis/trace/crosswindow_results.csv, which supplies per-window confusion counts at q99.9.
+3. Negative control. At each checkpoint the script swaps two negative full-index q99 decisions in test3. One node was flagged by both configurations and one by neither. The swap preserves the confusion matrix but increases concealed turnover by two. Table 6 uses only unmodified records. Hidden turnover is computed within each checkpoint before averaging.
+
+The keys are positions in the processed graphs. Identical vectors or decisions can obscure a permutation. These checks support the archived decision pairs and do not recover native event identifiers or measure source-file overlap.

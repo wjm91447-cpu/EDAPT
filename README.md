@@ -17,7 +17,7 @@ Download the unchanged [v1.0.0 base archive](https://github.com/wjm91447-cpu/EDA
 
     python check_revision.py /path/to/EDAPT_Code_and_Data.zip
 
-The checker verifies the release digest and runs seven replay and consistency checks in a temporary directory. The included [revision records](revision/README.md) contain the per-split MAGIC evaluations, PIDSMaker node decisions and ablations added after v1.0.0. See that directory for the separate commands to rerun the pinned upstream implementations. The original data ZIP retains the table numbers used at release time. Use this README for the current numbering.
+The checker verifies the release digest and runs eight replay and consistency checks in a temporary directory. The TRACE check compares both saved score series with all 65,773,520 replayed decisions. The [full replay instructions](revision/README.md#trace-alignment-and-alert-transitions-tables-6-and-8) cover graph embeddings, both scoring paths and a within-window swap control. The included [revision records](revision/README.md) contain the per-split MAGIC evaluations, PIDSMaker node decisions and ablations added after v1.0.0. See that directory for the separate commands to rerun the pinned upstream implementations. The original data ZIP retains the table numbers used at release time. Use this README for the current numbering.
 
 | Manuscript | Evidence and entry point |
 |---|---|
