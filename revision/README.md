@@ -92,3 +92,9 @@ The first command checks the published masks against the original scores with Nu
 3. Negative control. At each checkpoint the script swaps two negative full-index q99 decisions in test3. One node was flagged by both configurations and one by neither. The swap preserves the confusion matrix but increases concealed turnover by two. Table 6 uses only unmodified records. Hidden turnover is computed within each checkpoint before averaging.
 
 The keys are positions in the processed graphs. Identical vectors or decisions can obscure a permutation. These checks support the archived decision pairs and do not recover native event identifiers or measure source-file overlap.
+
+## Paired differences and rounding
+
+Run `python revision/check_rounding.py EDAPT_Code_and_Data.zip` from the repository root. This check also runs in `check_revision.py`. For pooled TRACE test3 and test4 at q99, calculate F1 separately for each index and checkpoint, subtract within each pair, then average the five differences. The unrounded means are 85.4782445% and 75.8748551%. The mean decrease is 9.6033894368 percentage points, reported as **9.60**. Subtracting the two displayed means would introduce a rounding error.
+
+The script also checks the five THEIA AP and F1 pairs, the CADETS AP decomposition and tie convention, the Wget model comparison and matched-size MAGIC calibration control, false-alert ratios, and the concealed shares of turnover. The data release and stored experimental scores are unchanged.

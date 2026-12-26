@@ -48,7 +48,8 @@ def main(archive):
     jobs = [('verify_nodes','pids_summary'), ('intermediate_points','intermediate_points'),
             ('extended_controls','extended'), ('ablation_checks','checks'),
             ('test_protocol',None), ('paper_19p_controls','paper_19p_controls'),
-            ('module_audit','module_audit'), ('check_trace_masks',None)]
+            ('module_audit','module_audit'), ('check_trace_masks',None),
+            ('check_rounding',None)]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         output = root / 'revision'
