@@ -31,7 +31,8 @@ def evaluate(ids, y, scores, cutoff, *, strict=False, subset_ids=None):
         subset=np.isin(ids,subset_ids)
         if subset.sum()!=len(set(subset_ids)):
             raise ValueError('Unknown subset ID')
-        result['allocation']=grouped_contributions(s,pos,subset)
+        result['allocation'], result['standalone_ap'] = grouped_contributions(
+            s, pos, subset, return_standalone=True)
     return result
 
 def paired(base,alt,mode):

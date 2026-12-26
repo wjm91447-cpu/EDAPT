@@ -31,7 +31,7 @@ def load_array(archive, name):
 def read_csv(archive, name):
     return list(csv.DictReader(io.StringIO(archive.read('EDAPT/analysis/'+name+'.csv').decode('utf-8-sig'))))
 
-def grouped_contributions(scores, positive, subset):
+def grouped_contributions(scores, positive, subset, *, return_standalone=False):
     """Allocate original AP to a positive subset and its complement."""
     if not np.isfinite(scores).all() or not positive.any() or np.any(subset & ~positive):
         raise ValueError("Require finite scores and a subset of a nonempty positive class.")
@@ -42,7 +42,20 @@ def grouped_contributions(scores, positive, subset):
     precision = cumulative/(ends+1)
     steps = np.diff(np.r_[0, cumulative])
     inside = np.diff(np.r_[0, np.cumsum(subset[order])[ends]])
-    return np.array([inside, steps-inside]) @ precision / positive.sum()
+    allocation = np.array([inside, steps-inside]) @ precision / positive.sum()
+    if not return_standalone:
+        return allocation
+
+    # Reuse the sorted score groups. Removing only the specified positives
+    # leaves all negatives in place, including negatives tied with the subset.
+    remaining = steps - inside
+    active = remaining > 0
+    standalone = None
+    if active.any():
+        retained_count = ends + 1 - np.cumsum(inside)
+        retained_precision = np.cumsum(remaining)[active] / retained_count[active]
+        standalone = float(remaining[active] @ retained_precision / remaining.sum())
+    return allocation, standalone
 
 
 def ranking(archive, seed):

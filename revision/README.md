@@ -2,6 +2,26 @@
 
 The `revision/` directory contains the diagnostic protocol, independent detector evaluations, PIDSMaker node comparisons, module-level ablations, equal-size calibration controls, and Algorithm 1 runtime benchmarks for Sections 5.5--5.7 (Tables 9--11). Keep the sibling `analysis/alert_transitions.py` in place, and run commands from the repository root containing `revision/` and `analysis/`.
 
+## Reading Algorithm 1
+
+For a specified subset of positive IDs, `protocol.evaluate` returns two distinct results.
+The two entries of `allocation` sum to the original grouped AP. The value of
+`standalone_ap` is grouped AP after removing that subset and retaining every
+negative, including negatives at tied scores. It is `None` when no positive
+remains. Both calculations use the same sorted score groups.
+
+On CADETS the encoder and scorer change together. Apply the ranking step to
+each configuration separately. The allocation describes which positives account
+for the AP difference. This comparison cannot separate encoder and scorer effects.
+The test in `test_protocol.py` checks all ten runs against direct recomputation
+on the reduced population, including the 58 remaining positives.
+
+On TRACE the row checks cover the processed graphs, embeddings and decisions.
+For the pretrained MAGIC encoder on CADETS, alignment relies on the common
+stored row order. The two archived score arrays have no embedded node IDs.
+PIDSMaker evaluates supplied node scores. Its native evaluator provides a
+comparison of decision rules and reporting on the same records.
+
 ## Quantile boundaries
 
 The protocol, timing benchmark and sensitivity checks use the same float64 linear interpolation in quantile_deletion.py. The default alert test includes equality. test_protocol.py checks exact equalities, both neighboring floats, duplicate references and endpoint quantiles against exhaustive NumPy replay. For reference scores [0, 2.1, 2.2] and a target score of 2.198 at q99, exactly one of the three deletions changes the decision.

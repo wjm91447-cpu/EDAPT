@@ -2,6 +2,7 @@
 from pathlib import Path
 import json, zipfile, sys
 import numpy as np
+from sklearn.metrics import average_precision_score
 from quantile_deletion import deletion_sensitivity_exact
 from protocol import evaluate, paired, transfer, calibrated
 from diagnostic_ablation import load_array, read_csv
@@ -11,7 +12,33 @@ rng=np.random.default_rng(471)
 reports=json.loads((root/'pids_nodes.json').read_text())['runs']
 checks=json.loads((root/'diagnostics.json').read_text())['runs']
 modes={'scoring':0,'calibration':0,'transfer_windows':0,'ranking':0,'omissions':0}
+# Removing a positive tied with a negative must preserve the negative.
+case = evaluate([1, 2, 3], [1, 0, 1], [1., 1., .5], .8, subset_ids=[1])
+np.testing.assert_allclose(case['standalone_ap'], .5)
+np.testing.assert_allclose(case['allocation'][1], 1/3)
+assert evaluate([1, 2], [1, 0], [1., .5], .8, subset_ids=[1])['standalone_ap'] is None
 with zipfile.ZipFile(sys.argv[1]) as z:
+    # Joint encoder and scorer change: use the ranking step separately in
+    # each configuration. The subset is the same across the ten runs.
+    cadets = load_array(z, 'training/data/cadets/labels.npz')
+    key, label = cadets['ids'], cadets['labels'].astype(bool)
+    ref = load_array(z, 'runs/EDAPT-distance/cadets/seed0/TARGET_SCORES.npz')
+    np.testing.assert_array_equal(ref['ids'], key)
+    values, counts = np.unique(ref['score'][label], return_counts=True)
+    subset = label & (ref['score'] == values[counts.argmax()])
+    assert subset.sum() == 12788 and (label & ~subset).sum() == 58
+    for model, expected_pct in [('EDAPT-distance', 11.13), ('Spread-r34-ratio', 0.19)]:
+        results = []
+        for seed in range(5):
+            run = load_array(z, f'runs/{model}/cadets/seed{seed}/TARGET_SCORES.npz')
+            np.testing.assert_array_equal(run['ids'], key)
+            score = run['score']
+            ranking = evaluate(key, label, score, 0., subset_ids=key[subset])
+            np.testing.assert_allclose(ranking['standalone_ap'],
+                                       average_precision_score(label[~subset], score[~subset]),
+                                       rtol=1e-12, atol=1e-14)
+            results.append(ranking['standalone_ap'])
+        assert round(100 * np.mean(results), 2) == expected_pct
     for report in reports:
         task,seed=report['task'],report['seed']
         lab=load_array(z,f'training/data/{task}/labels.npz')
